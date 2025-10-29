@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} - PTSquad{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-6 mb-4 mb-lg-0" data-aos="fade-right">
+            <div class="product-gallery">
+                <div class="main-image mb-3">
+                    <img src="{{ product.get_main_image() }}" alt="{{ product.name }}" class="img-fluid rounded" id="mainProductImage">
+                </div>
+                <div class="image-thumbnails d-flex gap-2 flex-wrap">
+                    {% for image in product.images[:4] %}
+                    <img src="{{ image.image_url }}" alt="{{ product.name }}" 
+                         class="img-thumbnail" style="width: 100px; height: 100px; object-fit: cover; cursor: pointer;"
+                         onclick="document.getElementById('mainProductImage').src = this.src">
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6" data-aos="fade-left">
+            <div class="product-details">
+                {% if product.is_new %}
+                <span class="badge bg-dark mb-2">New</span>
+                {% endif %}
+                
+                <h1 class="h2 mb-3">{{ product.name }}</h1>
+                
+                <div class="product-price mb-4">
+                    {% if product.compare_at_price and product.compare_at_price > product.base_price %}
+                    <h3 class="mb-0">
+                        <span class="text-muted text-decoration-line-through me-2">₹{{ "%.0f"|format(product.compare_at_price) }}</span>
+                        <span class="text-danger">₹{{ "%.0f"|format(product.base_price) }}</span>
+                    </h3>
+                    {% else %}
+                    <h3 class="mb-0">₹{{ "%.0f"|format(product.base_price) }}</h3>
+                    {% endif %}
+                </div>
+                
+                <div class="product-description mb-4">
+                    <p>{{ product.description or 'Premium quality product from PTSquad.' }}</p>
+                </div>
+                
+                {% if product.variants|length > 0 %}
+                <div class="product-variants mb-4">
+                    <label class="form-label fw-bold">Select Size:</label>
+                    <div class="size-options d-flex gap-2 flex-wrap">
+                        {% for variant in product.variants %}
+                        {% if variant.size %}
+                        <button class="btn btn-outline-dark size-option {% if not variant.is_in_stock() %}disabled{% endif %}"
+                                data-variant-id="{{ variant.id }}"
+                                {% if not variant.is_in_stock() %}disabled{% endif %}>
+                            {{ variant.size }}
+                        </button>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <div class="add-to-cart-section mb-4">
+                    <button class="btn btn-dark btn-lg w-100" id="addToCartBtn" onclick="addProductToCart()">
+                        Add to Bag
+                    </button>
+                    <button class="btn btn-outline-dark btn-lg w-100 mt-2" data-bs-toggle="modal" data-bs-target="#sizeGuideModal">
+                        <i class="fa-solid fa-ruler me-2"></i>Size Guide
+                    </button>
+                </div>
+                {% endif %}
+                
+                {% if product.free_shipping %}
+                <div class="alert alert-success">
+                    <i class="fa-solid fa-truck me-2"></i>Free Shipping Available
+                </div>
+                {% else %}
+                <div class="alert alert-info">
+                    <i class="fa-solid fa-truck me-2"></i>Free Shipping on orders above ₹{{ FREE_SHIPPING_THRESHOLD }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    {% if related_products %}
+    <div class="related-products mt-5 pt-5">
+        <h3 class="h4 mb-4" data-aos="fade-up">You May Also Like</h3>
+        <div class="row row-cols-2 row-cols-md-4 g-4">
+            {% for product in related_products %}
+            <div class="col" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 50 }}">
+                {% include 'components/product_card.html' %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+let selectedVariantId = null;
+
+document.querySelectorAll('.size-option').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('.size-option').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        selectedVariantId = this.dataset.variantId;
+    });
+});
+
+function addProductToCart() {
+    if (!selectedVariantId) {
+        alert('Please select a size');
+        return;
+    }
+    
+    addToCart(selectedVariantId, 1);
+}
+</script>
+{% endblock %}

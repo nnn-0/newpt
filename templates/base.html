@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="PTSquad - A Mindset For Purposeful Living. Discover quality fashion with free shipping available.">
+    <title>{% block title %}PTSquad - A Mindset For Purposeful Living{% endblock %}</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="announcement-bar">
+        <div class="container">
+            <p class="text-center mb-0 py-2">Free Shipping On Orders Above ₹{{ FREE_SHIPPING_THRESHOLD }}</p>
+        </div>
+    </div>
+    
+    <header class="main-header" id="mainHeader">
+        <div class="container-fluid px-4">
+            <div class="d-flex align-items-center justify-content-between py-3">
+                <button class="hamburger-menu d-lg-none" id="hamburgerMenu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                
+                <a href="{{ url_for('index') }}" class="logo">
+                    <h1 class="mb-0">PTSQUAD</h1>
+                </a>
+                
+                <nav class="main-nav d-none d-lg-flex">
+                    <a href="{{ url_for('shop', gender='mens') }}" class="nav-link">Men's</a>
+                    <a href="{{ url_for('shop', gender='womens') }}" class="nav-link">Women's</a>
+                    <a href="{{ url_for('shop') }}" class="nav-link">All Products</a>
+                    <a href="{{ url_for('rewards') }}" class="nav-link">Rewards</a>
+                </nav>
+                
+                <div class="header-actions d-flex align-items-center gap-3">
+                    <button class="header-icon" id="searchToggle">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+                    
+                    {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('account') }}" class="header-icon">
+                            <i class="fa-solid fa-user"></i>
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('login') }}" class="header-icon">
+                            <i class="fa-solid fa-user"></i>
+                        </a>
+                    {% endif %}
+                    
+                    {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('wishlist') }}" class="header-icon position-relative">
+                            <i class="fa-solid fa-heart"></i>
+                            {% if wishlist_count > 0 %}
+                            <span class="icon-badge">{{ wishlist_count }}</span>
+                            {% endif %}
+                        </a>
+                    {% endif %}
+                    
+                    <button class="header-icon position-relative" id="cartToggle">
+                        <i class="fa-solid fa-bag-shopping"></i>
+                        {% if cart_count > 0 %}
+                        <span class="icon-badge" id="cartCount">{{ cart_count }}</span>
+                        {% endif %}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="mobile-menu" id="mobileMenu">
+        <div class="mobile-menu-header">
+            <h2>Menu</h2>
+            <button class="close-menu" id="closeMobileMenu">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <nav class="mobile-nav">
+            <a href="{{ url_for('shop', gender='mens') }}" class="mobile-nav-link">Men's</a>
+            <a href="{{ url_for('shop', gender='womens') }}" class="mobile-nav-link">Women's</a>
+            <a href="{{ url_for('shop') }}" class="mobile-nav-link">All Products</a>
+            <a href="{{ url_for('rewards') }}" class="mobile-nav-link">Rewards</a>
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('account') }}" class="mobile-nav-link">My Account</a>
+                <a href="{{ url_for('logout') }}" class="mobile-nav-link">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="mobile-nav-link">Login</a>
+                <a href="{{ url_for('register') }}" class="mobile-nav-link">Register</a>
+            {% endif %}
+        </nav>
+    </div>
+
+    <div class="search-overlay" id="searchOverlay">
+        <div class="search-container">
+            <div class="search-header">
+                <h2>Search</h2>
+                <button class="close-search" id="closeSearch">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="search-input-wrapper">
+                <input type="text" class="search-input" placeholder="Search for products..." id="searchInput">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            </div>
+            <div class="search-results" id="searchResults"></div>
+        </div>
+    </div>
+
+    <div class="cart-drawer" id="cartDrawer">
+        <div class="cart-drawer-header">
+            <h3>Shopping Cart (<span id="drawerCartCount">{{ cart_count }}</span>)</h3>
+            <button class="close-cart" id="closeCart">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div class="cart-drawer-body" id="cartDrawerBody">
+            <div class="loading">Loading cart...</div>
+        </div>
+        <div class="cart-drawer-footer">
+            <div class="shipping-progress mb-3" id="shippingProgress">
+                <p class="small mb-2">Spend <strong id="remainingAmount">₹{{ FREE_SHIPPING_THRESHOLD }}</strong> more for FREE shipping!</p>
+                <div class="progress">
+                    <div class="progress-bar" id="shippingBar" style="width: 0%"></div>
+                </div>
+            </div>
+            <div class="cart-total d-flex justify-content-between mb-3">
+                <strong>Subtotal:</strong>
+                <strong id="cartTotal">₹0</strong>
+            </div>
+            <a href="{{ url_for('checkout') }}" class="btn btn-dark w-100 mb-2">Checkout</a>
+            <a href="{{ url_for('cart') }}" class="btn btn-outline-dark w-100">View Cart</a>
+        </div>
+    </div>
+
+    <div class="cart-backdrop" id="cartBackdrop"></div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="main-footer">
+        <div class="newsletter-section">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-lg-6 mb-4 mb-lg-0" data-aos="fade-right">
+                        <h2 class="h3 mb-2">Join the family</h2>
+                        <p class="text-muted">Get exclusive access to new drops, special offers, and more.</p>
+                    </div>
+                    <div class="col-lg-6" data-aos="fade-left">
+                        <form class="newsletter-form" id="newsletterForm">
+                            <div class="input-group">
+                                <input type="email" class="form-control" placeholder="Enter your email" id="newsletterEmail" required>
+                                <button type="submit" class="btn btn-dark">Subscribe</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-main">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-3 col-6 mb-4" data-aos="fade-up" data-aos-delay="0">
+                        <h5 class="footer-heading">Shop</h5>
+                        <ul class="footer-links">
+                            <li><a href="{{ url_for('shop', gender='mens') }}">Men's</a></li>
+                            <li><a href="{{ url_for('shop', gender='womens') }}">Women's</a></li>
+                            <li><a href="{{ url_for('shop') }}">All Products</a></li>
+                            <li><a href="{{ url_for('shop') }}">New Arrivals</a></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="col-md-3 col-6 mb-4" data-aos="fade-up" data-aos-delay="100">
+                        <h5 class="footer-heading">About</h5>
+                        <ul class="footer-links">
+                            <li><a href="#">Our Story</a></li>
+                            <li><a href="#">Sustainability</a></li>
+                            <li><a href="{{ url_for('rewards') }}">Loyalty Dept</a></li>
+                            <li><a href="#">Careers</a></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="col-md-3 col-6 mb-4" data-aos="fade-up" data-aos-delay="200">
+                        <h5 class="footer-heading">Customer Care</h5>
+                        <ul class="footer-links">
+                            <li><a href="#">Contact Us</a></li>
+                            <li><a href="#">Shipping & Returns</a></li>
+                            <li><a href="#">Size Guide</a></li>
+                            <li><a href="#">FAQs</a></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="col-md-3 col-6 mb-4" data-aos="fade-up" data-aos-delay="300">
+                        <h5 class="footer-heading">Follow Us</h5>
+                        <ul class="footer-links">
+                            <li><a href="#"><i class="fa-brands fa-instagram me-2"></i>Instagram</a></li>
+                            <li><a href="#"><i class="fa-brands fa-facebook me-2"></i>Facebook</a></li>
+                            <li><a href="#"><i class="fa-brands fa-twitter me-2"></i>Twitter</a></li>
+                            <li><a href="#"><i class="fa-brands fa-youtube me-2"></i>YouTube</a></li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="footer-bottom mt-4 pt-4 border-top">
+                    <div class="row align-items-center">
+                        <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+                            <p class="mb-0">&copy; {{ now.year }} PTSquad. All rights reserved. Built for India.</p>
+                        </div>
+                        <div class="col-md-6 text-center text-md-end">
+                            <div class="payment-methods">
+                                <i class="fa-brands fa-cc-visa"></i>
+                                <i class="fa-brands fa-cc-mastercard"></i>
+                                <i class="fa-brands fa-cc-amex"></i>
+                                <i class="fa-brands fa-google-pay"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    {% include 'components/newsletter_popup.html' %}
+    {% include 'components/size_guide_modal.html' %}
+    {% include 'components/product_quickview_modal.html' %}
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/ScrollTrigger.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

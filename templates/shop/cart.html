@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Shopping Cart - PTSquad{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="h2 mb-4">Shopping Cart</h1>
+    
+    {% if cart_items %}
+    <div class="row">
+        <div class="col-lg-8">
+            {% for item in cart_items %}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-2">
+                            <img src="{{ item.product.get_main_image() }}" alt="{{ item.product.name }}" class="img-fluid rounded">
+                        </div>
+                        <div class="col-md-6">
+                            <h5>{{ item.product.name }}</h5>
+                            <p class="text-muted mb-0">Size: {{ item.variant.size }}, Color: {{ item.variant.color }}</p>
+                        </div>
+                        <div class="col-md-2">
+                            <p class="mb-0">₹{{ "%.0f"|format(item.variant.get_price()) }}</p>
+                        </div>
+                        <div class="col-md-2">
+                            <p class="mb-0">Qty: {{ item.quantity }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Order Summary</h5>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal:</span>
+                        <span>₹{{ "%.0f"|format(subtotal) }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Shipping:</span>
+                        <span>{% if shipping == 0 %}FREE{% else %}₹{{ "%.0f"|format(shipping) }}{% endif %}</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-3">
+                        <strong>Total:</strong>
+                        <strong>₹{{ "%.0f"|format(total) }}</strong>
+                    </div>
+                    <a href="{{ url_for('checkout') }}" class="btn btn-dark w-100">Proceed to Checkout</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="fa-solid fa-bag-shopping fa-4x text-muted mb-3"></i>
+        <h3>Your cart is empty</h3>
+        <p class="text-muted">Add some products to get started!</p>
+        <a href="{{ url_for('shop') }}" class="btn btn-dark">Continue Shopping</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

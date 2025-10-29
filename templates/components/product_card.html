@@ -1,0 +1,49 @@
+<div class="product-card">
+    <div class="product-image-wrapper">
+        <a href="{{ url_for('product_detail', slug=product.slug) }}">
+            <img src="{{ product.get_main_image() }}" alt="{{ product.name }}" class="product-image product-image-main">
+            <img src="{{ product.get_hover_image() }}" alt="{{ product.name }}" class="product-image product-image-hover">
+        </a>
+        
+        {% if product.is_new %}
+        <span class="product-badge badge-new">New</span>
+        {% endif %}
+        
+        {% if product.is_trending %}
+        <span class="product-badge badge-trending">Trending</span>
+        {% endif %}
+        
+        {% if current_user.is_authenticated %}
+        <button class="wishlist-btn" data-product-id="{{ product.id }}" title="Add to wishlist">
+            <i class="fa-regular fa-heart"></i>
+        </button>
+        {% endif %}
+    </div>
+    
+    <div class="product-info">
+        <a href="{{ url_for('product_detail', slug=product.slug) }}" class="product-name">
+            {{ product.name }}
+        </a>
+        <div class="product-price">
+            {% if product.compare_at_price and product.compare_at_price > product.base_price %}
+            <span class="price-compare">₹{{ "%.0f"|format(product.compare_at_price) }}</span>
+            <span class="price-current sale">₹{{ "%.0f"|format(product.base_price) }}</span>
+            {% else %}
+            <span class="price-current">₹{{ "%.0f"|format(product.base_price) }}</span>
+            {% endif %}
+        </div>
+        
+        {% if product.variants|length > 0 %}
+        <div class="product-colors mt-2">
+            {% for variant in product.variants[:5] %}
+            {% if variant.color %}
+            <span class="color-dot" style="background-color: {{ variant.color }}" title="{{ variant.color }}"></span>
+            {% endif %}
+            {% endfor %}
+            {% if product.variants|length > 5 %}
+            <span class="color-more">+{{ product.variants|length - 5 }}</span>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>

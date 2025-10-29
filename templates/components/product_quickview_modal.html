@@ -1,0 +1,60 @@
+<div class="modal fade" id="quickViewModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="quickViewContent">
+                <div class="row">
+                    <div class="col-md-6">
+                        <img src="" alt="" class="img-fluid rounded" id="quickViewImage">
+                    </div>
+                    <div class="col-md-6">
+                        <div id="quickViewInfo">
+                            <h4 id="quickViewName"></h4>
+                            <p class="h5 mb-3" id="quickViewPrice"></p>
+                            <p id="quickViewDescription"></p>
+                            <div class="mb-3" id="quickViewSizes"></div>
+                            <button class="btn btn-dark w-100 mb-2" id="quickViewAddToCart">Add to Bag</button>
+                            <a href="#" class="btn btn-outline-dark w-100" id="quickViewFullDetails">View Full Details</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.quick-view-btn {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: white;
+    border: 1px solid #000;
+    padding: 8px 20px;
+    font-size: 0.9rem;
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 10;
+}
+
+.product-card:hover .quick-view-btn {
+    opacity: 1;
+    bottom: 20px;
+}
+</style>
+
+<script>
+function showQuickView(productId, productName, productPrice, productImage, productSlug, productDescription) {
+    document.getElementById('quickViewName').textContent = productName;
+    document.getElementById('quickViewPrice').textContent = '₹' + productPrice;
+    document.getElementById('quickViewImage').src = productImage;
+    document.getElementById('quickViewDescription').textContent = productDescription || 'Premium quality product from PTSquad.';
+    document.getElementById('quickViewFullDetails').href = '/product/' + productSlug;
+    
+    const quickViewModal = new bootstrap.Modal(document.getElementById('quickViewModal'));
+    quickViewModal.show();
+}
+</script>

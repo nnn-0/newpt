@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero-section">
+    <div class="hero-banner parallax-bg" data-aos="fade-in">
+        <div class="container h-100">
+            <div class="row h-100 align-items-center">
+                <div class="col-lg-6" data-aos="fade-up" data-aos-delay="200">
+                    <h2 class="display-2 fw-bold mb-4">Autumn<br>Additions</h2>
+                    <div class="d-flex gap-3 flex-wrap">
+                        <a href="{{ url_for('shop', gender='mens') }}" class="btn btn-dark btn-lg">Shop Men's</a>
+                        <a href="{{ url_for('shop', gender='womens') }}" class="btn btn-outline-dark btn-lg">Shop Women's</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="featured-sections py-5">
+    <div class="container-fluid px-0">
+        <div class="row g-0">
+            <div class="col-md-6 mb-4 mb-md-0">
+                <div class="featured-card" data-aos="fade-right">
+                    <div class="featured-image-wrapper">
+                        <img src="{{ url_for('static', filename='images/banners/mens-layering.jpg') }}" alt="Men's Layering" class="featured-image">
+                    </div>
+                    <div class="featured-content">
+                        <p class="featured-label">Men's</p>
+                        <h3 class="featured-title">Transitional<br>Layering</h3>
+                        <a href="{{ url_for('shop', gender='mens') }}" class="btn btn-link">Shop Now</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="featured-card" data-aos="fade-left">
+                    <div class="featured-image-wrapper">
+                        <img src="{{ url_for('static', filename='images/banners/womens-knitwear.jpg') }}" alt="Women's Knitwear" class="featured-image">
+                    </div>
+                    <div class="featured-content">
+                        <p class="featured-label">Women's</p>
+                        <h3 class="featured-title">Brushed<br>Knits</h3>
+                        <a href="{{ url_for('shop', gender='womens') }}" class="btn btn-link">Shop Now</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="seasonal-goods py-5 my-5" data-aos="zoom-in">
+    <div class="container text-center">
+        <h3 class="display-4 mb-4">Seasonal Goods</h3>
+        <a href="{{ url_for('shop') }}" class="btn btn-dark btn-lg">Shop now</a>
+    </div>
+</section>
+
+<section class="loyalty-cta py-5 my-5">
+    <div class="container">
+        <div class="loyalty-card" data-aos="fade-up">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h3 class="h2 mb-3">Join the family</h3>
+                    <p class="lead mb-0">Get exclusive benefits and rewards by joining the Loyalty Dept. and becoming an active member of our family.</p>
+                </div>
+                <div class="col-lg-4 text-lg-end mt-4 mt-lg-0">
+                    <a href="{{ url_for('rewards') }}" class="btn btn-dark btn-lg">Sign up</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="new-arrivals py-5">
+    <div class="container">
+        <div class="section-header text-center mb-5" data-aos="fade-up">
+            <h2 class="display-5 fw-bold">New Arrivals</h2>
+        </div>
+
+        <div class="product-tabs mb-4" data-aos="fade-up">
+            <div class="d-flex justify-content-center gap-4">
+                <button class="tab-btn active" data-tab="all">All</button>
+                <button class="tab-btn" data-tab="mens">Men's</button>
+                <button class="tab-btn" data-tab="womens">Women's</button>
+            </div>
+        </div>
+
+        <div class="tab-content" id="tabAll">
+            <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-4">
+                {% for product in new_arrivals %}
+                <div class="col" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 50 }}">
+                    {% include 'components/product_card.html' %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="tab-content d-none" id="tabMens">
+            <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-4">
+                {% for product in mens_products %}
+                <div class="col" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 50 }}">
+                    {% include 'components/product_card.html' %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="tab-content d-none" id="tabWomens">
+            <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-4">
+                {% for product in womens_products %}
+                <div class="col" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 50 }}">
+                    {% include 'components/product_card.html' %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="text-center mt-5" data-aos="fade-up">
+            <a href="{{ url_for('shop') }}" class="btn btn-outline-dark btn-lg">View All Products</a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+    
+    tabButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const tab = this.dataset.tab;
+            
+            tabButtons.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            
+            tabContents.forEach(content => {
+                if (content.id === `tab${tab.charAt(0).toUpperCase() + tab.slice(1)}` || 
+                    (tab === 'all' && content.id === 'tabAll')) {
+                    content.classList.remove('d-none');
+                } else {
+                    content.classList.add('d-none');
+                }
+            });
+        });
+    });
+});
+</script>
+{% endblock %}
